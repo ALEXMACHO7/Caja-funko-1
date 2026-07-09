@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>¡Toca 10 veces!</title>
+    <style>
+        body { background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: sans-serif; text-align: center; margin: 0; }
+        #contenedor-juego { position: relative; width: 280px; height: 280px; margin-bottom: 20px; }
+        #bloque-toque { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #475569; border-radius: 20px; display: flex; 
+            flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; border: 4px solid #94a3b8; z-index: 10;
+            transition: transform 0.1s;
+        }
+        #bloque-toque:active { transform: scale(0.95); }
+        #resultado { margin-top: 20px; padding: 15px; background: #1e293b; border-radius: 15px; width: 80%; }
+        .firma-alex { margin-top: 30px; font-family: 'Georgia', serif; font-style: italic; font-size: 24px; color: rgba(255, 255, 255, 0.4); }
+    </style>
+</head>
+<body>
+
+    <h2 id="titulo">¡Toca 10 veces el cofre!</h2>
+    <div id="contenedor-juego">
+        <div id="bloque-toque">
+            <div style="font-size: 50px;">🎁</div>
+            <div id="contador" style="font-size: 24px; font-weight: bold;">10</div>
+        </div>
+    </div>
+    
+    <div id="historial">
+        <h3>Premios obtenidos:</h3>
+        <div id="lista-premios" style="font-size: 18px;"></div>
+    </div>
+
+    <div class="firma-alex">Alex.</div>
+
+    <script>
+        const bloque = document.getElementById('bloque-toque');
+        const contadorDisplay = document.getElementById('contador');
+        const listaPremios = document.getElementById('lista-premios');
+        const titulo = document.getElementById('titulo');
+
+        let toquesRestantes = 10;
+        const premios = [
+            { nombre: "Traje de pez 🐟", prob: 0.50 },
+            { nombre: "Chef 🧑‍🍳", prob: 0.25 },
+            { nombre: "Verano ☀️🍹", prob: 0.15 },
+            { nombre: "Sushi 🍣", prob: 0.09 },
+            { nombre: "Sushi de oro 🍣🪙", prob: 0.01 }
+        ];
+
+        function obtenerPremioAleatorio() {
+            let azar = Math.random();
+            let acumulado = 0;
+            for(let p of premios) {
+                acumulado += p.prob;
+                if(azar <= acumulado) return p.nombre;
+            }
+        }
+
+        bloque.addEventListener('click', () => {
+            if (toquesRestantes > 0) {
+                let premio = obtenerPremioAleatorio();
+                let div = document.createElement("div");
+                div.innerHTML = `✅ ${premio}`;
+                listaPremios.appendChild(div);
+                
+                toquesRestantes--;
+                contadorDisplay.innerText = toquesRestantes;
+
+                if (toquesRestantes === 0) {
+                    titulo.innerText = "¡Has completado tus 10 intentos!";
+                    bloque.style.display = 'none';
+                    let nota = document.createElement("p");
+                    nota.innerHTML = "<b>Quita una cap y mándaselo al priv a Alex para reclamar tus premios.</b>";
+                    listaPremios.appendChild(nota);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
